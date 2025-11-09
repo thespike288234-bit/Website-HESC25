@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TEMPAT DUDUK MAHASISWA HES C25</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 20px;
+      color: #fff;
+      background:
+        linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)),
+        url("foto kelas.jpeg") center/cover no-repeat fixed;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 10px 20px;
+      border-radius: 10px;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      margin: 0;
+    }
+
+    button {
+      background-color: #0078d4;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 16px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #005fa3;
+    }
+
+    .kelas {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+      flex-grow: 1;
+    }
+
+    .baris {
+      display: grid;
+      gap: 10px;
+      transition: transform 0.8s ease;
+    }
+
+    .baris-8 {
+      grid-template-columns: repeat(8, 60px);
+    }
+
+    .baris-5 {
+      grid-template-columns: repeat(5, 60px);
+    }
+
+    .kursi {
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 8px;
+      height: 60px;
+      width: 60px;
+      color: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 500;
+      transition: transform 0.6s ease, opacity 0.5s ease;
+    }
+
+    .moving {
+      opacity: 0.6;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 25px;
+      font-size: 0.85rem;
+      color: #ddd;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎓 TEMPAT DUDUK MAHASISWA HES C25</h1>
+    <button onclick="acakTempatDuduk()">Acak Tempat Duduk</button>
+  </header>
+
+  <div class="kelas" id="kelas"></div>
+
+  <footer>© 2025 - Kelas HES C25</footer>
+
+  <!-- Efek Suara -->
+  <audio id="shuffleSound">
+    <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_1e0fa9d5b2.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const namaMahasiswa = [
+      "Umam", "Bagas", "Ziad", "Bunga", "Afi", "Ayu", "Danis", "Alfi",
+      "Ilma", "Bayu", "Syifa", "Barok", "Zakia", "Yuyun", "Okta", "Lahni",
+      "Saiful", "Pipo", "Ulfi", "Rizqi", "Luluk", "Wafiq", "Cipita", "Fadhil",
+      "Listi", "Freya", "Risda", "Anam", "Via", "Firda", "Sindy", "Ozii",
+      "Silvia", "Atika"
+    ];
+
+    const layout = [8, 8, 8, 8, 5, 5];
+    const kelasContainer = document.getElementById('kelas');
+    const shuffleSound = document.getElementById('shuffleSound');
+
+    function buatTempatDuduk() {
+      kelasContainer.innerHTML = '';
+      let index = 0;
+
+      layout.forEach((jumlah) => {
+        const baris = document.createElement('div');
+        baris.classList.add('baris', jumlah === 8 ? 'baris-8' : 'baris-5');
+
+        for (let j = 0; j < jumlah; j++) {
+          const kursi = document.createElement('div');
+          kursi.classList.add('kursi');
+          kursi.textContent = namaMahasiswa[index];
+          baris.appendChild(kursi);
+          index++;
+        }
+        kelasContainer.appendChild(baris);
+      });
+    }
+
+    function acakTempatDuduk() {
+      const semuaKursi = Array.from(document.querySelectorAll('.kursi'));
+      const arah = ['left', 'right', 'up', 'down'];
+
+      // Mainkan suara shuffle
+      shuffleSound.currentTime = 0;
+      shuffleSound.play();
+
+      semuaKursi.forEach(k => {
+        const arahRandom = arah[Math.floor(Math.random() * arah.length)];
+        let x = 0, y = 0;
+
+        if (arahRandom === 'left') x = -Math.random() * 100;
+        else if (arahRandom === 'right') x = Math.random() * 100;
+        else if (arahRandom === 'up') y = -Math.random() * 100;
+        else y = Math.random() * 100;
+
+        k.style.transform = `translate(${x}px, ${y}px) rotate(${Math.random() * 20 - 10}deg)`;
+        k.classList.add('moving');
+      });
+
+      // Setelah animasi keluar, acak nama
+      setTimeout(() => {
+        const namaAcak = [...namaMahasiswa].sort(() => Math.random() - 0.5);
+        semuaKursi.forEach((k, i) => {
+          k.textContent = namaAcak[i];
+        });
+      }, 400);
+
+      // Kembalikan kursi ke posisi semula
+      setTimeout(() => {
+        semuaKursi.forEach(k => {
+          k.style.transform = 'translate(0, 0) rotate(0)';
+          k.classList.remove('moving');
+        });
+      }, 800);
+    }
+
+    buatTempatDuduk();
+  </script>
+</body>
+</html>
